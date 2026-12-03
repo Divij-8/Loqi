@@ -1,0 +1,2266 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "Loqi Django API — Workspace Authentication, CSV Ingestion, Lead Search, and Scoring",
+        "version": "0.1.0-django-scoring",
+        "description": "Django workspace provisioning, API-key management, synchronous CSV ingestion, workspace-scoped lead search, and deterministic workspace-scoped scoring for Loqi."
+    },
+    "paths": {
+        "/api/v1/health": {
+            "get": {
+                "operationId": "health_check",
+                "summary": "Check Django API liveness",
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HealthResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/imports": {
+            "post": {
+                "operationId": "django_upload_csv",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "v1"
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UploadCSVRequestRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "WorkspaceBearer": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ImportResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ImportResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "description": "Workspace authentication failed."
+                    },
+                    "404": {
+                        "description": "Data source not found in this workspace."
+                    },
+                    "409": {
+                        "description": "Idempotency key conflicts with an earlier request."
+                    },
+                    "413": {
+                        "description": "CSV exceeds the upload size limit."
+                    },
+                    "415": {
+                        "description": "Only CSV uploads are supported."
+                    },
+                    "422": {
+                        "description": "Request or column mapping is invalid."
+                    }
+                }
+            }
+        },
+        "/api/v1/imports/{batch_id}": {
+            "get": {
+                "operationId": "django_get_import",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "batch_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "WorkspaceBearer": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ImportResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "description": "Workspace authentication failed."
+                    },
+                    "404": {
+                        "description": "Import batch not found."
+                    },
+                    "422": {
+                        "description": "Batch ID is not a valid UUID."
+                    }
+                }
+            }
+        },
+        "/api/v1/leads": {
+            "get": {
+                "operationId": "django_search_leads",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "city",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "company_name",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "company_size",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "contact_name",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "country",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "created_from",
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "created_to",
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "custom_field_entity",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "company",
+                                "contact",
+                                "lead"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "custom_field_key",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "custom_field_value",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "data_source_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "department",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "domain",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "email",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "industry",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "job_title",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "lead_status",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "archived",
+                                "closed",
+                                "converted",
+                                "in_progress",
+                                "new"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page_size",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "sort_by",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "company_domain",
+                                "company_name",
+                                "company_size",
+                                "contact_name",
+                                "created_at",
+                                "industry",
+                                "lead_status",
+                                "updated_at"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "sort_order",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "state",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "updated_from",
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "updated_to",
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    }
+                ],
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "WorkspaceBearer": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LeadSearchResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "description": "Workspace authentication failed."
+                    },
+                    "422": {
+                        "description": "Search parameters are invalid."
+                    }
+                }
+            }
+        },
+        "/api/v1/leads/{lead_id}/score": {
+            "get": {
+                "operationId": "django_get_lead_score",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "lead_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "WorkspaceBearer": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LeadScoreResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "description": "Workspace authentication failed."
+                    },
+                    "404": {
+                        "description": "Latest score not found for this lead."
+                    }
+                }
+            },
+            "post": {
+                "operationId": "django_score_lead",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "lead_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "v1"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LeadScoreResponseRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LeadScoreResponseRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LeadScoreResponseRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "WorkspaceBearer": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LeadScoreResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "description": "Workspace authentication failed."
+                    },
+                    "404": {
+                        "description": "Workspace or lead not found."
+                    },
+                    "409": {
+                        "description": "Scoring configuration is invalid."
+                    }
+                }
+            }
+        },
+        "/api/v1/scoring/configuration": {
+            "get": {
+                "operationId": "django_get_scoring_configuration",
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "WorkspaceBearer": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ScoringConfigurationResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "description": "Workspace authentication failed."
+                    }
+                }
+            },
+            "put": {
+                "operationId": "django_update_scoring_configuration",
+                "tags": [
+                    "v1"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ScoringConfigurationUpdateRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ScoringConfigurationUpdateRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ScoringConfigurationUpdateRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "WorkspaceBearer": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ScoringConfigurationResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "description": "Workspace authentication failed."
+                    },
+                    "404": {
+                        "description": "Workspace not found."
+                    },
+                    "422": {
+                        "description": "Thresholds are invalid."
+                    }
+                }
+            }
+        },
+        "/api/v1/scoring/rescore-batch": {
+            "post": {
+                "operationId": "django_rescore_leads_batch",
+                "tags": [
+                    "v1"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ScoreBatchRequestRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ScoreBatchRequestRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ScoreBatchRequestRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "WorkspaceBearer": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ScoreBatchResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "description": "Workspace authentication failed."
+                    },
+                    "404": {
+                        "description": "Workspace not found."
+                    },
+                    "409": {
+                        "description": "Scoring configuration is invalid."
+                    },
+                    "422": {
+                        "description": "Batch parameters are invalid."
+                    }
+                }
+            }
+        },
+        "/api/v1/scoring/rules": {
+            "get": {
+                "operationId": "django_list_scoring_rules",
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "WorkspaceBearer": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ScoringRuleResponse"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "description": "Workspace authentication failed."
+                    }
+                }
+            },
+            "post": {
+                "operationId": "django_create_scoring_rule",
+                "tags": [
+                    "v1"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ScoringRuleCreateRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ScoringRuleCreateRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ScoringRuleCreateRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "WorkspaceBearer": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ScoringRuleResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "description": "Workspace authentication failed."
+                    },
+                    "409": {
+                        "description": "Workspace rule limit or uniqueness conflict."
+                    },
+                    "422": {
+                        "description": "Scoring rule is invalid."
+                    }
+                }
+            }
+        },
+        "/api/v1/scoring/rules/{rule_id}": {
+            "patch": {
+                "operationId": "django_update_scoring_rule",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "rule_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "v1"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedScoringRuleUpdateRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedScoringRuleUpdateRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedScoringRuleUpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "WorkspaceBearer": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ScoringRuleResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "description": "Workspace authentication failed."
+                    },
+                    "404": {
+                        "description": "Scoring rule not found."
+                    },
+                    "409": {
+                        "description": "Scoring rule conflicts with workspace data."
+                    },
+                    "422": {
+                        "description": "Scoring rule is invalid."
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "django_delete_scoring_rule",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "rule_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "WorkspaceBearer": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Scoring rule deleted."
+                    },
+                    "401": {
+                        "description": "Workspace authentication failed."
+                    },
+                    "404": {
+                        "description": "Scoring rule not found."
+                    }
+                }
+            }
+        },
+        "/api/v1/scoring/rules/{rule_id}/activate": {
+            "post": {
+                "operationId": "django_activate_scoring_rule",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "rule_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "v1"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ScoringRuleResponseRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ScoringRuleResponseRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ScoringRuleResponseRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "WorkspaceBearer": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ScoringRuleResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "description": "Workspace authentication failed."
+                    },
+                    "404": {
+                        "description": "Scoring rule not found."
+                    },
+                    "422": {
+                        "description": "Active rule points exceed the allowed total."
+                    }
+                }
+            }
+        },
+        "/api/v1/scoring/rules/{rule_id}/deactivate": {
+            "post": {
+                "operationId": "django_deactivate_scoring_rule",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "rule_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "v1"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ScoringRuleResponseRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ScoringRuleResponseRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ScoringRuleResponseRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "WorkspaceBearer": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ScoringRuleResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "description": "Workspace authentication failed."
+                    },
+                    "404": {
+                        "description": "Scoring rule not found."
+                    }
+                }
+            }
+        },
+        "/api/v1/workspaces": {
+            "post": {
+                "operationId": "django_create_workspace",
+                "tags": [
+                    "v1"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateWorkspaceRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateWorkspaceRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateWorkspaceRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "ProvisioningBearer": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WorkspaceCreatedResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/workspaces/me": {
+            "get": {
+                "operationId": "django_get_workspace",
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "WorkspaceBearer": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WorkspaceResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/workspaces/me/api-keys": {
+            "get": {
+                "operationId": "django_list_api_keys",
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "WorkspaceBearer": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/APIKeyResponse"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "django_create_api_key",
+                "tags": [
+                    "v1"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateAPIKeyRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateAPIKeyRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateAPIKeyRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "WorkspaceBearer": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IssuedAPIKeyResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/workspaces/me/api-keys/{key_id}": {
+            "delete": {
+                "operationId": "django_revoke_api_key",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "key_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "WorkspaceBearer": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/workspaces/me/api-keys/{key_id}/rotate": {
+            "post": {
+                "operationId": "django_rotate_api_key",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "key_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "v1"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateAPIKeyRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateAPIKeyRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateAPIKeyRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "WorkspaceBearer": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IssuedAPIKeyResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "APIKeyResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "revoked_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "id",
+                    "name",
+                    "revoked_at"
+                ]
+            },
+            "CategoryEnum": {
+                "enum": [
+                    "low",
+                    "medium",
+                    "high"
+                ],
+                "type": "string",
+                "description": "* `low` - low\n* `medium` - medium\n* `high` - high"
+            },
+            "CompanySummary": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 300
+                    },
+                    "website": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 2048
+                    },
+                    "domain": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 255
+                    },
+                    "industry": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 150
+                    },
+                    "sub_industry": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 150
+                    },
+                    "employee_count": {
+                        "type": "integer",
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "format": "int64",
+                        "nullable": true
+                    },
+                    "company_size": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 50
+                    },
+                    "country": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 100
+                    },
+                    "state": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 100
+                    },
+                    "city": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 150
+                    },
+                    "address": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 1000
+                    },
+                    "linkedin_url": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 2048
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 5000
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ]
+            },
+            "ContactSummary": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "first_name": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 120
+                    },
+                    "last_name": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 120
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 250
+                    },
+                    "job_title": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 200
+                    },
+                    "department": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 120
+                    },
+                    "seniority": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 100
+                    },
+                    "business_email": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 320
+                    },
+                    "phone_number": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 50
+                    },
+                    "linkedin_url": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 2048
+                    }
+                },
+                "required": [
+                    "id"
+                ]
+            },
+            "CreateAPIKeyRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            },
+            "CreateWorkspaceRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                    },
+                    "slug": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                        "maxLength": 100
+                    }
+                },
+                "required": [
+                    "name",
+                    "slug"
+                ]
+            },
+            "DataSourceSummary": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "provider": {
+                        "type": "string",
+                        "maxLength": 100
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "provider"
+                ]
+            },
+            "DuplicatePolicyEnum": {
+                "enum": [
+                    "skip",
+                    "update",
+                    "report_conflict"
+                ],
+                "type": "string",
+                "description": "* `skip` - skip\n* `update` - update\n* `report_conflict` - report_conflict"
+            },
+            "FieldEnum": {
+                "enum": [
+                    "company.name",
+                    "company.domain",
+                    "company.industry",
+                    "company.sub_industry",
+                    "company.employee_count",
+                    "company.company_size",
+                    "company.country",
+                    "company.state",
+                    "company.city",
+                    "contact.first_name",
+                    "contact.last_name",
+                    "contact.full_name",
+                    "contact.job_title",
+                    "contact.department",
+                    "contact.seniority",
+                    "contact.business_email",
+                    "contact.phone_number",
+                    "lead.status",
+                    "lead.verification_status"
+                ],
+                "type": "string",
+                "description": "* `company.name` - company.name\n* `company.domain` - company.domain\n* `company.industry` - company.industry\n* `company.sub_industry` - company.sub_industry\n* `company.employee_count` - company.employee_count\n* `company.company_size` - company.company_size\n* `company.country` - company.country\n* `company.state` - company.state\n* `company.city` - company.city\n* `contact.first_name` - contact.first_name\n* `contact.last_name` - contact.last_name\n* `contact.full_name` - contact.full_name\n* `contact.job_title` - contact.job_title\n* `contact.department` - contact.department\n* `contact.seniority` - contact.seniority\n* `contact.business_email` - contact.business_email\n* `contact.phone_number` - contact.phone_number\n* `lead.status` - lead.status\n* `lead.verification_status` - lead.verification_status"
+            },
+            "HealthResponse": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "$ref": "#/components/schemas/HealthResponseStatusEnum"
+                    }
+                },
+                "required": [
+                    "status"
+                ]
+            },
+            "HealthResponseStatusEnum": {
+                "enum": [
+                    "ok"
+                ],
+                "type": "string",
+                "description": "* `ok` - ok"
+            },
+            "ImportResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "data_source_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "source_reference": {
+                        "type": "string",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ImportResponseStatusEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "total_records": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "accepted_records": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "rejected_records": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "duplicate_records": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "row_results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RowResult"
+                        }
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "finished_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "accepted_records",
+                    "created_at",
+                    "data_source_id",
+                    "duplicate_records",
+                    "finished_at",
+                    "id",
+                    "rejected_records",
+                    "row_results",
+                    "source_reference",
+                    "status",
+                    "total_records"
+                ]
+            },
+            "ImportResponseStatusEnum": {
+                "enum": [
+                    "queued",
+                    "processing",
+                    "completed",
+                    "failed"
+                ],
+                "type": "string",
+                "description": "* `queued` - Queued\n* `processing` - Processing\n* `completed` - Completed\n* `failed` - Failed"
+            },
+            "IssuedAPIKeyResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "revoked_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "api_key": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "api_key",
+                    "created_at",
+                    "id",
+                    "name",
+                    "revoked_at"
+                ]
+            },
+            "LeadScoreResponse": {
+                "type": "object",
+                "properties": {
+                    "lead_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "score": {
+                        "type": "integer"
+                    },
+                    "category": {
+                        "$ref": "#/components/schemas/CategoryEnum"
+                    },
+                    "qualification_status": {
+                        "$ref": "#/components/schemas/QualificationStatusEnum"
+                    },
+                    "scored_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "stale": {
+                        "type": "boolean"
+                    },
+                    "explanation": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RuleExplanation"
+                        }
+                    }
+                },
+                "required": [
+                    "category",
+                    "explanation",
+                    "lead_id",
+                    "qualification_status",
+                    "score",
+                    "scored_at",
+                    "stale"
+                ]
+            },
+            "LeadScoreResponseRequest": {
+                "type": "object",
+                "properties": {
+                    "lead_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "score": {
+                        "type": "integer"
+                    },
+                    "category": {
+                        "$ref": "#/components/schemas/CategoryEnum"
+                    },
+                    "qualification_status": {
+                        "$ref": "#/components/schemas/QualificationStatusEnum"
+                    },
+                    "scored_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "stale": {
+                        "type": "boolean"
+                    },
+                    "explanation": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RuleExplanationRequest"
+                        }
+                    }
+                },
+                "required": [
+                    "category",
+                    "explanation",
+                    "lead_id",
+                    "qualification_status",
+                    "score",
+                    "scored_at",
+                    "stale"
+                ]
+            },
+            "LeadSearchItem": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "company": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/CompanySummary"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "contact": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ContactSummary"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "data_source": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/DataSourceSummary"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "company",
+                    "contact",
+                    "data_source",
+                    "id",
+                    "status",
+                    "updated_at"
+                ]
+            },
+            "LeadSearchPagination": {
+                "type": "object",
+                "properties": {
+                    "page": {
+                        "type": "integer"
+                    },
+                    "page_size": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "total_pages": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "page",
+                    "page_size",
+                    "total",
+                    "total_pages"
+                ]
+            },
+            "LeadSearchResponse": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LeadSearchItem"
+                        }
+                    },
+                    "pagination": {
+                        "$ref": "#/components/schemas/LeadSearchPagination"
+                    }
+                },
+                "required": [
+                    "items",
+                    "pagination"
+                ]
+            },
+            "NullEnum": {
+                "enum": [
+                    null
+                ]
+            },
+            "OperatorEnum": {
+                "enum": [
+                    "equals",
+                    "not_equals",
+                    "contains",
+                    "not_contains",
+                    "greater_than",
+                    "less_than",
+                    "in",
+                    "not_in",
+                    "is_empty",
+                    "is_not_empty"
+                ],
+                "type": "string",
+                "description": "* `equals` - equals\n* `not_equals` - not_equals\n* `contains` - contains\n* `not_contains` - not_contains\n* `greater_than` - greater_than\n* `less_than` - less_than\n* `in` - in\n* `not_in` - not_in\n* `is_empty` - is_empty\n* `is_not_empty` - is_not_empty"
+            },
+            "PatchedScoringRuleUpdateRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "nullable": true,
+                        "minLength": 1,
+                        "maxLength": 100
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true,
+                        "minLength": 1,
+                        "maxLength": 1000
+                    },
+                    "field": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/FieldEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    },
+                    "operator": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/OperatorEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    },
+                    "value": {
+                        "nullable": true
+                    },
+                    "points": {
+                        "type": "integer",
+                        "maximum": 100,
+                        "minimum": 0,
+                        "nullable": true
+                    },
+                    "priority": {
+                        "type": "integer",
+                        "maximum": 1000000,
+                        "minimum": 0,
+                        "nullable": true
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "nullable": true
+                    }
+                }
+            },
+            "QualificationStatusEnum": {
+                "enum": [
+                    "unqualified",
+                    "qualified"
+                ],
+                "type": "string",
+                "description": "* `unqualified` - unqualified\n* `qualified` - qualified"
+            },
+            "RowResult": {
+                "type": "object",
+                "properties": {
+                    "row_number": {
+                        "type": "integer"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "fields": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "code",
+                    "fields",
+                    "message",
+                    "row_number",
+                    "status"
+                ]
+            },
+            "RuleExplanation": {
+                "type": "object",
+                "properties": {
+                    "rule_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "field": {
+                        "type": "string"
+                    },
+                    "operator": {
+                        "type": "string"
+                    },
+                    "comparison_value": {
+                        "nullable": true
+                    },
+                    "actual_value": {
+                        "nullable": true
+                    },
+                    "matched": {
+                        "type": "boolean"
+                    },
+                    "points_awarded": {
+                        "type": "integer"
+                    },
+                    "explanation": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "actual_value",
+                    "comparison_value",
+                    "explanation",
+                    "field",
+                    "matched",
+                    "name",
+                    "operator",
+                    "points_awarded",
+                    "rule_id"
+                ]
+            },
+            "RuleExplanationRequest": {
+                "type": "object",
+                "properties": {
+                    "rule_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "field": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "operator": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "comparison_value": {
+                        "nullable": true
+                    },
+                    "actual_value": {
+                        "nullable": true
+                    },
+                    "matched": {
+                        "type": "boolean"
+                    },
+                    "points_awarded": {
+                        "type": "integer"
+                    },
+                    "explanation": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "actual_value",
+                    "comparison_value",
+                    "explanation",
+                    "field",
+                    "matched",
+                    "name",
+                    "operator",
+                    "points_awarded",
+                    "rule_id"
+                ]
+            },
+            "ScoreBatchRequestRequest": {
+                "type": "object",
+                "properties": {
+                    "limit": {
+                        "type": "integer",
+                        "maximum": 50,
+                        "minimum": 1,
+                        "default": 50
+                    },
+                    "stale_only": {
+                        "type": "boolean",
+                        "default": true
+                    }
+                }
+            },
+            "ScoreBatchResponse": {
+                "type": "object",
+                "properties": {
+                    "processed_count": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    },
+                    "stale_only": {
+                        "type": "boolean"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LeadScoreResponse"
+                        }
+                    }
+                },
+                "required": [
+                    "limit",
+                    "processed_count",
+                    "results",
+                    "stale_only"
+                ]
+            },
+            "ScoringConfigurationResponse": {
+                "type": "object",
+                "properties": {
+                    "medium_threshold": {
+                        "type": "integer"
+                    },
+                    "high_threshold": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "high_threshold",
+                    "medium_threshold"
+                ]
+            },
+            "ScoringConfigurationUpdateRequest": {
+                "type": "object",
+                "properties": {
+                    "medium_threshold": {
+                        "type": "integer",
+                        "maximum": 100,
+                        "minimum": 0
+                    },
+                    "high_threshold": {
+                        "type": "integer",
+                        "maximum": 100,
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "high_threshold",
+                    "medium_threshold"
+                ]
+            },
+            "ScoringRuleCreateRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true,
+                        "minLength": 1,
+                        "maxLength": 1000
+                    },
+                    "field": {
+                        "$ref": "#/components/schemas/FieldEnum"
+                    },
+                    "operator": {
+                        "$ref": "#/components/schemas/OperatorEnum"
+                    },
+                    "value": {
+                        "nullable": true
+                    },
+                    "points": {
+                        "type": "integer",
+                        "maximum": 100,
+                        "minimum": 0
+                    },
+                    "priority": {
+                        "type": "integer",
+                        "maximum": 1000000,
+                        "minimum": 0,
+                        "default": 100
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "default": true
+                    }
+                },
+                "required": [
+                    "field",
+                    "name",
+                    "operator",
+                    "points"
+                ]
+            },
+            "ScoringRuleResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "field": {
+                        "type": "string"
+                    },
+                    "operator": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "nullable": true
+                    },
+                    "points": {
+                        "type": "integer"
+                    },
+                    "priority": {
+                        "type": "integer"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "description",
+                    "field",
+                    "id",
+                    "is_active",
+                    "name",
+                    "operator",
+                    "points",
+                    "priority",
+                    "updated_at",
+                    "value"
+                ]
+            },
+            "ScoringRuleResponseRequest": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true,
+                        "minLength": 1
+                    },
+                    "field": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "operator": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "value": {
+                        "nullable": true
+                    },
+                    "points": {
+                        "type": "integer"
+                    },
+                    "priority": {
+                        "type": "integer"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "description",
+                    "field",
+                    "id",
+                    "is_active",
+                    "name",
+                    "operator",
+                    "points",
+                    "priority",
+                    "updated_at",
+                    "value"
+                ]
+            },
+            "UploadCSVRequestRequest": {
+                "type": "object",
+                "properties": {
+                    "file": {
+                        "type": "string",
+                        "format": "binary"
+                    },
+                    "column_mapping": {
+                        "type": "string"
+                    },
+                    "duplicate_policy": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/DuplicatePolicyEnum"
+                            }
+                        ],
+                        "default": "skip"
+                    },
+                    "data_source_id": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "column_mapping",
+                    "file"
+                ]
+            },
+            "WorkspaceCreatedResponse": {
+                "type": "object",
+                "properties": {
+                    "workspace": {
+                        "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "api_key_id": {
+                        "type": "string"
+                    },
+                    "api_key": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "api_key",
+                    "api_key_id",
+                    "workspace"
+                ]
+            },
+            "WorkspaceResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "slug": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "id",
+                    "name",
+                    "slug"
+                ]
+            }
+        },
+        "securitySchemes": {
+            "WorkspaceBearer": {
+                "type": "http",
+                "scheme": "bearer"
+            }
+        }
+    }
+}

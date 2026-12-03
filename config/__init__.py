@@ -1,0 +1,1 @@
+"""Loqi Django project configuration."""
